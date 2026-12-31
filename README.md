@@ -39,4 +39,7 @@ A private year planner at `/planner/`: goals, daily plan, habits, gratitude, pro
 - The code is public, but what you type is not. It is saved only in the browser you use, never in this repository.
 - Clearing site data erases it, so use **Settings → Download a backup** now and then. Restoring that file moves the journal to another computer.
 - It is not linked from the portfolio and asks search engines not to list it.
-- `js/model.js` holds the logic and example data, `js/views.js` the pages, `js/app.js` the clicks and forms, `css/journal.css` the colors (under `:root`). If you add a file, list it in `sw.js` too.
+- `js/model.js` holds the logic and example data, `js/views.js` the pages, `js/app.js` the clicks and forms.
+- The pixel art is drawn by code, with no image files: `js/pixel.js` has the drawing tools and small sprites, `js/scenes.js` one scene per page.
+- Colors are at the top of `css/journal.css`. Each page has a `--hue` (buttons) and a `--glow` (background).
+- If you add a file, list it in `sw.js` too.

@@ -1,1 +1,1 @@
-{ "name": "Field journal", "short_name": "Journal", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#ece4cf", "theme_color": "#1f3b2d", "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }] }
+{ "name": "Field journal", "short_name": "Journal", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#d3f0f7", "theme_color": "#0b2e1c", "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }] }

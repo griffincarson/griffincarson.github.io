@@ -6,7 +6,7 @@ const focusKey = el => !el || el === document.body ? null : el.id ? '#' + CSS.es
 function render(enter) {
   if (!S.settings.main && !Store.demo) {
     document.body.className = 'first'; $('#rail').innerHTML = ''; $('#fab').hidden = true;
-    if (!$('.welcome')) main.innerHTML = vWelcome();
+    if (!$('.welcome')) { main.innerHTML = vWelcome(); Stage.paint(main); }
     return theme();
   }
   if (TABS.every(g => g[1].every(([k]) => k !== V.tab)) && V.tab !== 'preferences') V.tab = 'today';
@@ -15,6 +15,7 @@ function render(enter) {
   const sx = enter ? 0 : $('.scroll', main)?.scrollLeft || 0;
   document.body.className = 'tab-' + V.tab;
   main.innerHTML = (Store.demo ? `<div class="demo">You are looking at example data. Nothing here is saved. ${btn('Start my own', 'endDemo', 'tiny')}</div>` : '') + VIEWS[V.tab]();
+  Stage.paint(main);
   if (enter) { main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter'); }
   for (const [id, v] of typed) { const e = document.getElementById(id); if (e) e.value = v; }
   rail(); theme();
@@ -170,7 +171,7 @@ const Timer = {
   used() { const t = this.get(); return t.spent + (t.run ? Date.now() - t.at : 0); },
   left() { return Math.max(0, this.get().len * 6e4 - this.used()); },
   fmt(ms) { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; },
-  dash() { const n = Math.round((1 - this.left() / (this.get().len * 6e4)) * 60); return n ? '.3 .7 '.repeat(n) + '0 60' : '0 60'; },
+  frac() { return 1 - this.left() / (this.get().len * 6e4); },
   finish(full) {
     const t = this.get(), min = full ? t.len : Math.floor(this.used() / 6e4), [k, id] = (t.ref || '').split(':');
     this.set({ run: false, spent: 0, at: 0 });
@@ -184,7 +185,7 @@ const Timer = {
   tick() {
     const t = this.get(); if (!t.run) return;
     if (this.left() <= 0) { this.finish(true); this.chime(); if (!dlg.open) render(); return; }
-    const b = $('#tt'); if (b) { b.textContent = this.fmt(this.left()); $('#tv').setAttribute('stroke-dasharray', this.dash()); }
+    const b = $('#tt'); if (b) { b.textContent = this.fmt(this.left()); const src = dialURL(this.frac()), im = $('#tv'); if (im.src !== src) im.src = src; }
     if (V.tab !== 'today' || document.hidden) document.title = this.fmt(this.left()) + ' · Field journal';
   },
 };
@@ -351,7 +352,7 @@ addEventListener('keydown', e => {
   else if (k === 't') go('today', { day: today() }); else if (k === 'w') go('week'); else if (k === 'g') go('goals');
   else if ((k === '[' || k === ']') && step) { A[step]({ n: k === '[' ? -1 : 1 }); render(); }
 });
-addEventListener('resize', () => { const p = innerWidth < 760; if (p !== phoneW) { phoneW = p; if (document.body.classList.contains('first')) main.innerHTML = ''; render(); } });
+let paintT; addEventListener('resize', () => { clearTimeout(paintT); paintT = setTimeout(() => Stage.paint(main), 150); const p = innerWidth < 760; if (p !== phoneW) { phoneW = p; if (document.body.classList.contains('first')) main.innerHTML = ''; render(); } });
 let lastDay = today();
 setInterval(() => { if (today() !== lastDay) { if (V.day === lastDay) V.day = today(); lastDay = today(); if (!dlg.open && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) render(); } }, 30000);
 
