@@ -72,7 +72,7 @@ function thanksCard(d) {
 }
 function timerCard() {
   const t = Timer.get(), left = Timer.left(), refs = [...openGoals().map(g => ['goal:' + g.id, g.title]), ...L('projects').filter(p => !p.done).map(p => ['project:' + p.id, p.title])];
-  return sheet('Focus', `${Math.round(day(today()).focus || 0)} of ${cfg().focus} min today`, `<div class="timer"><div class="dial"><img class="pxa" id="tv" src="${dialURL(Timer.frac())}" width="141" height="141" alt=""><b id="tt">${Timer.fmt(left)}</b></div>
+  return sheet('Focus', `${Math.round(day(today()).focus || 0)} of ${cfg().focus} min today`, `<div class="timer"><div class="dial"><img class="pxa" id="tv" src="${dialURL(Timer.frac())}" width="141" height="141" alt="" decoding="sync"><b id="tt">${Timer.fmt(left)}</b></div>
    <div><div class="row">${btn(ic(t.run ? 'pause' : 'play') + (t.run ? 'Pause' : t.spent ? 'Resume' : 'Start'), 'timer')}${t.run || t.spent ? btn('Stop', 'timerStop', 'ghost') : ''}</div><div class="chips">${[25, 50, 90].map(n => `<button type="button" class="chip ${t.len === n ? 'on' : ''}" aria-pressed="${t.len === n}" data-a="timerLen" data-n="${n}">${n} min</button>`).join('')}</div></div></div>
    ${refs.length ? `<label class="fl">Count it toward<select id="timer-ref" data-in="timerRef"><option value="">Just today</option>${refs.map(([k, n]) => `<option value="${k}" ${t.ref === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : ''}`);
 }

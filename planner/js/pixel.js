@@ -88,7 +88,7 @@ const LEAF = { green: ['#0c3b2e', '#15603a', '#2c8f3f', '#63bf3f', '#b8e34c'], d
 /* ---------- small sprites, cached as data URLs ---------- */
 const SPR = {};
 const spriteURL = (key, w, h, draw) => SPR[key] ||= (() => { const p = new Pix(w, h, 5); draw(p); return p.toCanvas().toDataURL(); })();
-const spriteImg = (key, w, h, draw, k = PX, cls = '') => `<img class="pxa ${cls}" src="${spriteURL(key, w, h, draw)}" width="${w * k}" height="${h * k}" alt="">`;
+const spriteImg = (key, w, h, draw, k = PX, cls = '') => `<img class="pxa ${cls}" src="${spriteURL(key, w, h, draw)}" width="${w * k}" height="${h * k}" alt="" decoding="sync">`;
 
 const HEADS = [
   { rows: ['...ww.ww...', '..wwwwwww..', '.wwswwwsww.', 'wwwwyyywwww', 'wswyyyoywsw', '.wwyyyoyww.', 'wswyyooywsw', 'wwwwoo.wwww', '.wwswwwsww.', '..wwwwwww..', '...ww.ww...'], pal: { w: '#ffffff', s: '#cfe0f2', y: '#ffd23e', o: '#f09a25' } },

@@ -10,27 +10,21 @@ function render(enter) {
     return theme();
   }
   if (TABS.every(g => g[1].every(([k]) => k !== V.tab)) && V.tab !== 'preferences') V.tab = 'today';
-  const act = document.activeElement, fk = main.contains(act) ? focusKey(act) : null, sel = act?.selectionStart, y = scrollY;
-  const typed = enter ? [] : $$('input[id],textarea[id]', main).filter(e => e.type !== 'range' && !e.dataset.live && e.value !== e.defaultValue).map(e => [e.id, e.value]);
-  const sx = enter ? 0 : $('.scroll', main)?.scrollLeft || 0;
+  const act = document.activeElement, fk = main.contains(act) ? focusKey(act) : null;
   document.body.className = 'tab-' + V.tab;
-  main.innerHTML = (Store.demo ? `<div class="demo">You are looking at example data. Nothing here is saved. ${btn('Start my own', 'endDemo', 'tiny')}</div>` : '') + VIEWS[V.tab]();
-  Stage.paint(main);
-  if (enter) { main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter'); }
-  for (const [id, v] of typed) { const e = document.getElementById(id); if (e) e.value = v; }
-  rail(); theme();
-  scrollTo(0, enter ? 0 : y);
-  if (sx) { const s = $('.scroll', main); if (s) s.scrollLeft = sx; }
-  if (fk) { const e = $(fk, main); if (e) { e.focus({ preventScroll: true }); try { if (sel != null) e.setSelectionRange(sel, sel); } catch { /* not a text field */ } } }
+  const html = (Store.demo ? `<div class="demo">You are looking at example data. Nothing here is saved. ${btn('Start my own', 'endDemo', 'tiny')}</div>` : '') + VIEWS[V.tab]();
+  enter ? main.innerHTML = html : setHTML(main, html);
+  rail(); theme(); Stage.paint(main);
+  if (enter) scrollTo(0, 0);
+  else if (fk && !main.contains(document.activeElement)) $(fk, main)?.focus({ preventScroll: true });
   document.title = (V.tab === 'today' ? '' : (TABS.flatMap(g => g[1]).find(x => x[0] === V.tab)?.[1] || 'Settings') + ' · ') + 'Field journal';
 }
 function rail() {
   const hid = cfg().hidden, link = ([k, n]) => `<a href="#${k}" class="${V.tab === k ? 'on' : ''}" ${V.tab === k ? 'aria-current="page"' : ''}>${n}</a>`;
-  const el = $('#rail'), sl = el.scrollLeft;
-  el.innerHTML = `<div class="brand"><img src="icon.svg" alt="" width="30" height="30"><b>${cfg().year}</b></div><button type="button" class="railadd" data-a="capture" title="Add something (N)">${ic('plus', 20)} Add</button>` + TABS.map(([g, t]) => { const v = t.filter(([k]) => !hid.includes(k)); return v.length ? `<div class="grp"><small>${g}</small>${v.map(link).join('')}</div>` : ''; }).join('') + `<div class="grp end"><button type="button" data-a="search">Search</button>${link(['preferences', 'Settings'])}</div>`;
-  el.scrollLeft = sl;
+  const el = $('#rail');
+  setHTML(el, `<div class="brand"><img src="icon.svg" alt="" width="30" height="30"><b>${cfg().year}</b></div><button type="button" class="railadd" data-a="capture" title="Add something (N)">${ic('plus', 20)} Add</button>` + TABS.map(([g, t]) => { const v = t.filter(([k]) => !hid.includes(k)); return v.length ? `<div class="grp"><small>${g}</small>${v.map(link).join('')}</div>` : ''; }).join('') + `<div class="grp end"><button type="button" data-a="search">Search</button>${link(['preferences', 'Settings'])}</div>`);
   const on = $('.on', el); if (on && el.scrollWidth > el.clientWidth) { const a = on.getBoundingClientRect(); if (a.left < 8 || a.right > innerWidth - 8) el.scrollLeft += a.left - innerWidth / 2 + a.width / 2; }
-  $('#fab').hidden = false; $('#fab').innerHTML = `${ic('plus', 22)}<span>Add</span>`;
+  $('#fab').hidden = false; setHTML($('#fab'), `${ic('plus', 22)}<span>Add</span>`);
 }
 function theme() { const t = cfg().theme; document.documentElement.dataset.theme = t === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'paper') : t; }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
@@ -256,7 +250,7 @@ const IN = {
   goalMonth: (e, v) => Store.edit('goals', e.id, g => { (g.months ||= {})[e.m] = v; }),
   cfg: (e, v) => setCfg({ [e.k]: v }), cfgNum: (e, v, el) => { if (el.checkValidity() && v) setCfg({ [e.k]: +v }); }, cfgTags: (e, v) => setCfg({ tags: [...new Set(v.split(',').map(x => x.trim()).filter(Boolean))] }),
 };
-document.addEventListener('change', e => { const k = e.target.dataset.in; if (!k) return; IN[k]({ ...e.target.dataset }, e.target.type === 'number' ? e.target.value : e.target.value.trim(), e.target); softRender(); });
+document.addEventListener('change', e => { const k = e.target.dataset.in; if (!k) return; IN[k]({ ...e.target.dataset }, e.target.type === 'number' ? e.target.value : e.target.value.trim(), e.target); if ('defaultValue' in e.target) e.target.defaultValue = e.target.value; /* saved, so no longer a draft */ softRender(); });
 document.addEventListener('input', e => { const k = e.target.dataset.live; if (k) { V[k] = e.target.value; render(); } });
 const FM = {
   addTask(e, f) { const p = parseEntry(f.t, e.d); Store.put('tasks', uid(), { title: p.title, time: p.time, part: e.part || '', date: e.d }); },

@@ -229,8 +229,9 @@ const Stage = {
       const w = Math.max(60, Math.ceil(cv.clientWidth / PX)), h = d.kind === 'trail' ? TRAIL_H : Math.ceil(cv.clientHeight / PX), key = `${d.kind}|${w}|${h}|${JSON.stringify(d.args)}`;
       let s = this.cache.get(key);
       if (!s) { const p = new Pix(w, h, 7 + d.kind.length * 31); const out = (d.kind === 'trail' ? drawTrail : SCENES[d.kind])(p, d.args) || {}; s = { base: p.heal().toCanvas(), out }; if (this.cache.size > 40) this.cache.delete(this.cache.keys().next().value); this.cache.set(key, s); }
-      cv.width = w; cv.height = h; const x = cv.getContext('2d'); x.drawImage(s.base, 0, 0);
-      if (s.out.move) { const L = { cv, x, s, m: MOVES[s.out.move], w, h }; this.frame(L); this.live.push(L); }
+      const x = cv.getContext('2d'), same = cv.shown === key; cv.shown = key;
+      if (!same) { cv.width = w; cv.height = h; x.drawImage(s.base, 0, 0); }
+      if (s.out.move) { const L = { cv, x, s, m: MOVES[s.out.move], w, h }; if (!same) this.frame(L); this.live.push(L); }
     }
     this.data = Object.fromEntries(Object.entries(this.data).filter(([id]) => document.getElementById(id)));
   },
