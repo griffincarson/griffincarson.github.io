@@ -147,15 +147,6 @@ const SCENES = {
     const ball = (x, y, r, a, b) => { for (let j = -r; j <= r * 1.3; j++) { const q = j < 0 ? Math.sqrt(r * r - j * j) : r * (1 - (j / (r * 1.45)) ** 1.8); for (let i = -Math.round(q); i <= q; i++) { const s = Math.floor((i / Math.max(1, q) + 1) * 2.99); p.set(x + i, y + j, mix(s % 2 ? a : b, i < -q * .35 ? '#ffffff' : i > q * .5 ? '#5a1f5a' : a, i < -q * .35 ? .28 : i > q * .5 ? .22 : 0)); } } p.line(x - 2, y + r * 1.3, x - 2, y + r * 1.3 + 3, '#6a3a30'); p.line(x + 2, y + r * 1.3, x + 2, y + r * 1.3 + 3, '#6a3a30'); p.rect(x - 2, y + r * 1.3 + 3, 5, 3, '#a5613c'); };
     ball(w * .74, h * .26, Math.round(h * .16), '#ff3b6a', '#ffd23e'); ball(w * .56, h * .2, Math.round(h * .1), '#2a7fe0', '#ffffff'); if (w > 200) { ball(w * .9, h * .14, Math.round(h * .075), '#1fae7a', '#ffe574'); ball(w * .36, h * .3, Math.round(h * .07), '#ff8a1f', '#8a5cf5'); } return { move: 'birds' };
   },
-  /* An autumn reading spot. */
-  books(p) {
-    const { w, h } = p, g = Math.round(h * .58); p.sky(['#4a9fe8', '#a5dcf5', '#ffeec4'], 0, g); p.cloud(w * .46, h * .2, 10); treeline(p, g - 10, ['#8a4a5a', '#b5604f', '#d98a4a', '#f0b35a', '#ffd98a'], 17, 17); treeline(p, g - 2, LEAF.red, 11, 17); treeline(p, g + 4, ['#2a5a3a', '#4f8a3a', '#8ab03f', '#c4cf52'], 7, 11);
-    p.meadow(x => g + 3, ['#3f7a2f', '#6fa83a', '#a5c23f', '#d9cf4a'], ['#d9413c', '#ee7f26', '#ffb437'], .9);
-    const tx = w * .82; p.trunk(tx, h * .1, h * .86, 20, BARK, -4); p.line(tx - 4, h * .4, tx - 40, h * .16, '#6a3a30', 4); p.line(tx + 4, h * .36, tx + 34, h * .16, '#6a3a30', 4); for (const [x, y, rx, ry] of [[0, .06, 40, 16], [-40, .12, 25, 12], [38, .1, 27, 13], [-18, .24, 15, 7], [22, .26, 15, 7]]) p.clump(tx + x, h * y, rx, ry, LEAF.gold);
-    const bx = w * .62, by = h * .8; p.rect(bx, by - 9, 30, 2, '#ffffff'); p.rect(bx, by - 6, 30, 2, '#d2e6f2'); p.rect(bx - 1, by - 1, 32, 2, '#ffffff'); p.rect(bx - 1, by + 1, 32, 1, '#8fb0c8'); p.rect(bx + 1, by - 9, 2, 15, '#5a2a3a'); p.rect(bx + 27, by - 9, 2, 15, '#5a2a3a');
-    [['#2a7fe0', 11], ['#ffd23e', 9], ['#1fae7a', 12], ['#ff5a9e', 10]].forEach(([c, l], i) => { p.rect(bx + 15 + (i % 2), by - 3 - i * 2, l, 2, c); p.rect(bx + 15 + (i % 2) + l - 1, by - 3 - i * 2, 1, 2, '#ffffff'); }); p.sprite(['ww.ww', 'wkwkw', 'wwwww', '.www.'], { w: '#ff8a2f', k: '#3a1f2b' }, bx + 4, by - 8); p.rect(bx + 4, by - 4, 8, 3, '#ff8a2f'); p.rect(bx + 11, by - 5, 1, 3, '#ffe9d0');
-    if (w > 200) frame(p, -1, LEAF.red, .9); return { move: 'leaves' };
-  },
   /* Northern lights over a lake. */
   vision(p) {
     const { w, h } = p, g = Math.round(h * .62); p.sky(['#0d1450', '#1b2f86', '#3a5cc0', '#6fa0e0'], 0, g); for (let i = 0; i < w / 2.4; i++) p.set(p.r() * w, p.r() * g * .8, ['#ffffff', '#c9d8ff', '#ffe574'][Math.floor(p.r() * 3)]);
@@ -228,7 +219,7 @@ const Stage = {
       const d = this.data[cv.id]; if (!d) continue;
       const w = Math.max(60, Math.ceil(cv.clientWidth / PX)), h = d.kind === 'trail' ? TRAIL_H : Math.ceil(cv.clientHeight / PX), key = `${d.kind}|${w}|${h}|${JSON.stringify(d.args)}`;
       let s = this.cache.get(key);
-      if (!s) { const p = new Pix(w, h, 7 + d.kind.length * 31); const out = (d.kind === 'trail' ? drawTrail : SCENES[d.kind])(p, d.args) || {}; s = { base: p.heal().toCanvas(), out }; if (this.cache.size > 40) this.cache.delete(this.cache.keys().next().value); this.cache.set(key, s); }
+      if (!s) { const p = new Pix(w, h, 7 + d.kind.length * 31); const out = (d.kind === 'trail' ? drawTrail : d.kind === 'bookcase' ? drawCase : SCENES[d.kind])(p, d.args) || {}; s = { base: p.heal().toCanvas(), out }; if (this.cache.size > 40) this.cache.delete(this.cache.keys().next().value); this.cache.set(key, s); }
       const x = cv.getContext('2d'), same = cv.shown === key; cv.shown = key;
       if (!same) { cv.width = w; cv.height = h; x.drawImage(s.base, 0, 0); }
       if (s.out.move) { const L = { cv, x, s, m: MOVES[s.out.move], w, h }; if (!same) this.frame(L); this.live.push(L); }

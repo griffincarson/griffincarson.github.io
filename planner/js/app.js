@@ -49,6 +49,7 @@ addEventListener('hashchange', () => { const t = location.hash.slice(1); if (t =
 
 /* ---------- dialogs ---------- */
 function show(html, onSubmit) {
+  delete dlg.dataset.book;
   dlg.innerHTML = `<form method="dialog">${html}</form>`;
   $('form', dlg).onsubmit = e => { e.preventDefault(); const r = onSubmit?.(Object.fromEntries(new FormData(e.target)), e.target); if (r !== false) { dlg.close(); render(); } };
   if (!dlg.open) dlg.showModal();
@@ -104,9 +105,8 @@ const E = {
   job: id => entity('jobs', id, id ? 'Edit job' : 'New job', v => [{ k: 'title', l: 'Role', v: v.title, req: 1, half: 1 }, { k: 'company', l: 'Company', v: v.company, req: 1, half: 1 }, { k: 'stage', l: 'Stage', t: 'select', o: STAGES, v: v.stage || 'saved', half: 1 }, { k: 'url', l: 'Link to the listing', t: 'url', v: v.url, half: 1, ph: 'https://' }, { k: 'next', l: 'What comes next', v: v.next, half: 1, ph: 'Follow up by email' }, { k: 'date', l: 'On', t: 'date', v: v.date, half: 1 }, { k: 'note', l: 'Notes', t: 'area', v: v.note }], x => { const o = S.jobs[id]; if (o && (o.next !== x.next || o.date !== x.date)) x.nextDone = false; if (x.stage !== 'saved' && !x.applied) x.applied = today(); }),
   trip: id => entity('trips', id, id ? 'Edit trip' : 'New trip', v => [{ k: 'title', l: 'Trip', v: v.title, req: 1, half: 1 }, { k: 'place', l: 'Where', v: v.place, half: 1 }, { k: 'stage', l: 'Stage', t: 'select', o: TSTAGE, v: v.stage || 'planning', half: 1 }, { k: 'from', l: 'From', t: 'date', v: v.from, half: 1 }, { k: 'to', l: 'To', t: 'date', v: v.to, half: 1 }, { k: 'budget', l: 'Budget', t: 'number', v: v.budget || '', half: 1 }, { k: 'spent', l: 'Spent so far', t: 'number', v: v.spent || '', half: 1 }, { k: 'note', l: 'Notes', t: 'area', v: v.note }], x => { if (x.from && x.to && x.to < x.from) [x.from, x.to] = [x.to, x.from]; }),
   hobby: id => entity('hobbies', id, id ? 'Edit hobby' : 'New hobby', v => [{ k: 'title', l: 'Hobby', v: v.title, req: 1 }, { k: 'per', l: 'Times a month you would like', t: 'number', v: v.per || '', half: 1 }, { k: 'next', l: 'Next thing to try', v: v.next, half: 1 }]),
-  book: id => entity('books', id, id ? 'Edit book' : 'New book', v => [{ k: 'title', l: 'Title', v: v.title, req: 1 }, { k: 'author', l: 'Author', v: v.author, half: 1 }, { k: 'state', l: 'Where is it?', t: 'select', v: v.state || 'reading', o: [['reading', 'Reading now'], ['next', 'Next up'], ['done', 'Finished']], half: 1 }, { k: 'pages', l: 'Pages', t: 'number', v: v.pages || '', half: 1 }, { k: 'page', l: 'On page', t: 'number', v: v.page || '', half: 1 }], x => { if (x.state === 'done') x.finished ||= today(); else x.finished = ''; }),
 };
-function openItem(k, d) { const [t, id, sid] = k.split(':'); t === 'step' ? E.step(id, sid) : t === 'trip' ? E.todo(id, sid) : E[t](id, d); }
+function openItem(k, d) { const [t, id, sid] = k.split(':'); t === 'book' ? E.bookcard(id) : t === 'step' ? E.step(id, sid) : t === 'trip' ? E.todo(id, sid) : E[t](id, d); }
 
 function capture() {
   show(`<h2 id="dlg-t">Add something</h2><label class="wide">What, and when<input id="cap" name="t" placeholder="Call the climbing gym tomorrow at 4pm" autocomplete="off" maxlength="200" required></label><p id="capv" class="soft">Try a day or time in the sentence.</p><div class="mform"><label>Day<input type="date" id="capd" name="d"></label><label>Keep it as<select id="capk" name="k"><option value="task">A plan</option><option value="thanks">Something I'm grateful for</option>${openGoals().map(g => `<option value="${g.id}">A step toward: ${esc(g.title)}</option>`).join('')}</select></label></div><div class="row foot">${btn('Cancel', 'closeDlg', 'ghost')}<button class="btn">Add</button></div>`, f => {
@@ -224,7 +224,7 @@ const A = {
   newPot: () => { A.editPot({}); return 0; },
   editPot(e) { const ps = cfg().pots || [], p = ps.find(x => x.id === e.id) || {}; editor({ title: p.id ? 'Edit savings pot' : 'New savings pot', fields: [{ k: 'name', l: 'Saving for', v: p.name, req: 1, ph: 'Trip fund' }, { k: 'target', l: 'Target amount', t: 'number', v: p.target || '' }], save: d => { setCfg({ pots: p.id ? ps.map(x => x.id === p.id ? { ...x, ...d } : x) : [...ps, { id: uid(), ...d }] }); }, del: p.id && (() => { setCfg({ pots: ps.filter(x => x.id !== p.id) }); return () => setCfg({ pots: ps }); }) }); return 0; },
   newTrip: () => { E.trip(); return 0; }, editTrip: e => { E.trip(e.id); return 0; }, newHobby: () => { E.hobby(); return 0; }, editHobby: e => { E.hobby(e.id); return 0; }, hobbyLog: e => Store.edit('hobbies', e.id, h => { flip(h.log ||= {}, today()); }),
-  newBook: () => { E.book(); return 0; }, editBook: e => { E.book(e.id); return 0; }, pages: e => Store.edit('books', e.id, b => { b.page = Math.min(b.pages, (b.page || 0) + 10); }), bookDone: e => Store.edit('books', e.id, b => { b.state = 'done'; b.finished = today(); b.page = b.pages || 0; }), bookStart: e => Store.edit('books', e.id, b => { b.state = 'reading'; }),
+  newBook: () => { E.book(); return 0; }, editBook: e => { E.book(e.id); return 0; },
   newLetter() { editor({ title: 'A letter to future me', okLabel: 'Seal it', fields: [{ k: 'text', l: 'Dear me', t: 'area', rows: 8, req: 1, ph: 'What do you hope is true? What should you not forget?' }, { k: 'opens', l: 'Opens on', t: 'date', req: 1, v: `${cfg().year}-12-31` }], save: d => { Store.put('letters', uid(), { ...d, written: today() }); toast(`Sealed until ${dShort(d.opens)}.`); } }); return 0; },
   readLetter(e) { const l = S.letters[e.id]; show(`<h2 id="dlg-t">Written ${dLong(l.written)}, ${l.written.slice(0, 4)}</h2><p class="hand big pre">${esc(l.text)}</p><div class="row foot"><button class="btn">Close</button></div>`); return 0; },
   delLetter: e => { toast('Letter thrown away.', Store.del('letters', e.id)); },
@@ -346,13 +346,6 @@ addEventListener('keydown', e => {
   else if (k === 't') go('today', { day: today() }); else if (k === 'w') go('week'); else if (k === 'g') go('goals');
   else if ((k === '[' || k === ']') && step) { A[step]({ n: k === '[' ? -1 : 1 }); render(); }
 });
-let paintT; addEventListener('resize', () => { clearTimeout(paintT); paintT = setTimeout(() => Stage.paint(main), 150); const p = innerWidth < 760; if (p !== phoneW) { phoneW = p; if (document.body.classList.contains('first')) main.innerHTML = ''; render(); } });
+let paintT; addEventListener('resize', () => { clearTimeout(paintT); paintT = setTimeout(() => Stage.paint(main), 150); const p = innerWidth < 760; if (V.tab === 'books' && p === phoneW) { clearTimeout(paintT); paintT = setTimeout(render, 150); } if (p !== phoneW) { phoneW = p; if (document.body.classList.contains('first')) main.innerHTML = ''; render(); } });
 let lastDay = today();
 setInterval(() => { if (today() !== lastDay) { if (V.day === lastDay) V.day = today(); lastDay = today(); if (!dlg.open && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) render(); } }, 30000);
-
-(async () => {
-  await Store.start();
-  const t = location.hash.slice(1); if (VIEWS[t]) V.tab = t;
-  render(true);
-  if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
-})();

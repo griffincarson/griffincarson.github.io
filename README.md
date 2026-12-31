@@ -41,5 +41,6 @@ A private year planner at `/planner/`: goals, daily plan, habits, gratitude, pro
 - It is not linked from the portfolio and asks search engines not to list it.
 - `js/model.js` holds the logic and example data, `js/views.js` the pages, `js/app.js` the clicks and forms.
 - The pixel art is drawn by code, with no image files: `js/pixel.js` has the drawing tools and small sprites, `js/scenes.js` one scene per page.
+- `js/library.js` is the Books page: bookcase, spines, genres and book details.
 - Colors are at the top of `css/journal.css`. Each page has a `--hue` (buttons) and a `--glow` (background).
 - If you add a file, list it in `sw.js` too.
