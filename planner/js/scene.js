@@ -21,7 +21,7 @@ const pine = (x, y, s, c = '#3f5d4a') => `<g transform="translate(${x} ${y})scal
 
 function scene(hour, flowers, trees = 0, W = 1200) {
   const ph = phaseAt(hour), c = SKY[ph], night = ph === 'night', H = 330;
-  const t = night ? ((hour + 4) % 24) / 9 : (hour - 5) / 15, sx = W * (.1 + .8 * clamp(t, 0, 1)), sy = 190 - Math.sin(Math.PI * clamp(t, 0, 1)) * 125;
+  const t = night ? ((hour + 4) % 24) / 9 : (hour - 5) / 15, small = W < 1000, sx = W * ((small ? .5 : .6) + .22 * clamp(t, 0, 1)), sy = small ? 172 : 178 - Math.sin(Math.PI * clamp(t, 0, 1)) * 100; // kept clear of the greeting
   const hill = x => 262 + Math.sin(x / W * 5.2 + .6) * 13 - Math.sin(x / W * 11) * 5;
   const pts = Array.from({ length: 31 }, (_, i) => `${(i * W / 30).toFixed(0)} ${hill(i * W / 30).toFixed(1)}`).join('L');
   const far = night ? '#3d3a62' : ph === 'gold' ? '#8f7f9f' : ph === 'dawn' ? '#c39a9b' : '#86a5b3', near = night ? '#2c2f52' : ph === 'gold' ? '#76688a' : ph === 'dawn' ? '#a57f88' : '#6b8f9d';
@@ -35,8 +35,8 @@ function scene(hour, flowers, trees = 0, W = 1200) {
   <linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${g2}"/><stop offset="1" stop-color="${g3}"/></linearGradient></defs>
   <rect width="${W}" height="${H}" fill="url(#sky)"/>
   ${night ? Array.from({ length: 46 }, (_, i) => `<circle cx="${(i * 197) % W}" cy="${(i * 53) % 150}" r="${.7 + (i % 3) * .5}" fill="#fff" opacity="${.35 + (i % 4) * .15}"/>`).join('') : ''}
-  <circle cx="${sx}" cy="${sy}" r="95" fill="url(#glow)"/><circle cx="${sx}" cy="${sy}" r="${night ? 20 : 28}" fill="${night ? '#f4efdd' : ph === 'day' ? '#fbe3a2' : '#f6a35f'}"/>${night ? `<circle cx="${sx + 8}" cy="${sy - 5}" r="17" fill="${c[0]}"/>` : ''}
-  ${night ? '' : [[.36, 66, 1], [.62, 104, .7], [.9, 128, .85]].map(([x, y, s]) => `<g class="cloud" transform="translate(${W * x} ${y})scale(${s})" fill="#fffaf4" opacity=".8"><path d="M-46 10a13 13 0 0 1 8-23a21 21 0 0 1 39-5a16 16 0 0 1 28 10a10 10 0 0 1 4 18Z"/></g>`).join('')}
+  <circle cx="${sx}" cy="${sy}" r="95" fill="url(#glow)"/>${night ? `<path transform="translate(${sx} ${sy})" d="M8-20A22 22 0 1 0 20 10A17 17 0 0 1 8-20Z" fill="#f4efdd"/>` : `<circle cx="${sx}" cy="${sy}" r="28" fill="${ph === 'day' ? '#fbe3a2' : '#f6a35f'}"/>`}
+  ${night ? '' : (small ? [[.86, 150, .6]] : [[.57, 92, .7], [.9, 118, .85]]).map(([x, y, s]) => `<g class="cloud" transform="translate(${W * x} ${y})scale(${s})" fill="#fffaf4" opacity=".8"><path d="M-46 10a13 13 0 0 1 8-23a21 21 0 0 1 39-5a16 16 0 0 1 28 10a10 10 0 0 1 4 18Z"/></g>`).join('')}
   ${peak(W * .12, 118, 190)}${peak(W * .88, 108, 210)}${peak(W * .3, 142, 170)}${peak(W * .69, 134, 180)}
   <path d="M0 200Q${W * .12} 168 ${W * .26} 188T${W * .55} 182T${W * .8} 186T${W} 174V216H0Z" fill="${near}"/>
   <rect y="204" width="${W}" height="60" fill="${water}"/><path d="M${sx - 34} 216h68M${sx - 22} 224h50M${sx - 40} 232h56" stroke="#fff6e6" stroke-width="2.5" opacity=".55" stroke-linecap="round"/>
@@ -97,5 +97,5 @@ const LEAVES = [
 ];
 function leaf(seed) {
   const k = seed % LEAVES.length, c = ['#7d9a5b', '#c98a2e', '#a9552f', '#5d8a72', '#b8a045', '#8a6a3a'][seed % 6];
-  return `<svg class="leaf" viewBox="-28 -40 56 80" aria-hidden="true"><g transform="rotate(${seed % 23 - 11})"><path d="${LEAVES[k]}" fill="${c}"/><path d="M0-28V34M0-14l9-7M0-14l-9-7M0-2l10-7M0-2l-10-7M0 9l7-5M0 9l-7-5" stroke="#fbf7ea" stroke-opacity=".6" stroke-width="1.3" fill="none"/><path d="M0 20v16" stroke="${c}" stroke-width="2.5"/></g></svg>`;
+  return `<svg class="leaf" viewBox="-28 -40 56 80" aria-hidden="true"><g transform="rotate(${seed % 23 - 11})"><path d="${LEAVES[k]}" fill="${c}"/><path d="M0-28V34M0-14l9-7M0-14l-9-7M0-2l10-7M0-2l-10-7M0 9l7-5M0 9l-7-5" stroke="#fbf7ea" stroke-opacity=".6" stroke-width="1.3" fill="none"/><path d="M0 6v30" stroke="${c}" stroke-width="2.5"/></g></svg>`;
 }

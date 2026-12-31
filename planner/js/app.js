@@ -26,8 +26,9 @@ function render(enter) {
 function rail() {
   const hid = cfg().hidden, link = ([k, n]) => `<a href="#${k}" class="${V.tab === k ? 'on' : ''}" ${V.tab === k ? 'aria-current="page"' : ''}>${n}</a>`;
   const el = $('#rail'), sl = el.scrollLeft;
-  el.innerHTML = `<div class="brand"><img src="icon.svg" alt="" width="30" height="30"><b>${cfg().year}</b></div>` + TABS.map(([g, t]) => { const v = t.filter(([k]) => !hid.includes(k)); return v.length ? `<div class="grp"><small>${g}</small>${v.map(link).join('')}</div>` : ''; }).join('') + `<div class="grp end"><button type="button" data-a="search">Search</button>${link(['preferences', 'Settings'])}</div>`;
+  el.innerHTML = `<div class="brand"><img src="icon.svg" alt="" width="30" height="30"><b>${cfg().year}</b></div><button type="button" class="railadd" data-a="capture" title="Add something (N)">${ic('plus', 20)} Add</button>` + TABS.map(([g, t]) => { const v = t.filter(([k]) => !hid.includes(k)); return v.length ? `<div class="grp"><small>${g}</small>${v.map(link).join('')}</div>` : ''; }).join('') + `<div class="grp end"><button type="button" data-a="search">Search</button>${link(['preferences', 'Settings'])}</div>`;
   el.scrollLeft = sl;
+  const on = $('.on', el); if (on && el.scrollWidth > el.clientWidth) { const a = on.getBoundingClientRect(); if (a.left < 8 || a.right > innerWidth - 8) el.scrollLeft += a.left - innerWidth / 2 + a.width / 2; }
   $('#fab').hidden = false; $('#fab').innerHTML = `${ic('plus', 22)}<span>Add</span>`;
 }
 function theme() { const t = cfg().theme; document.documentElement.dataset.theme = t === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'paper') : t; }
@@ -358,5 +359,5 @@ setInterval(() => { if (today() !== lastDay) { if (V.day === lastDay) V.day = to
   await Store.start();
   const t = location.hash.slice(1); if (VIEWS[t]) V.tab = t;
   render(true);
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

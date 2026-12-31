@@ -32,3 +32,11 @@ Plain HTML/CSS, no build step. Everything the site needs is in this folder:
 - Text: open `index.html` in any text editor and change the wording.
 - New CAD project: copy one `<article class="case">…</article>` block and swap the images and text.
 - Updated résumé: replace `Griffin_Carson_CV.pdf` with a file of the same name.
+
+## Field journal (`planner/`)
+A private year planner at `/planner/`: goals, daily plan, habits, gratitude, projects, jobs, money, trips and hobbies, books, vision board and weekly look-backs. Same approach as the site, plain HTML/CSS/JS with no build step.
+
+- The code is public, but what you type is not. It is saved only in the browser you use, never in this repository.
+- Clearing site data erases it, so use **Settings → Download a backup** now and then. Restoring that file moves the journal to another computer.
+- It is not linked from the portfolio and asks search engines not to list it.
+- `js/model.js` holds the logic and example data, `js/views.js` the pages, `js/app.js` the clicks and forms, `css/journal.css` the colors (under `:root`). If you add a file, list it in `sw.js` too.

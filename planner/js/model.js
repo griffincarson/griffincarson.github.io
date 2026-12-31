@@ -221,6 +221,6 @@ function exampleData() {
   const lg = (...n) => Object.fromEntries(n.map(x => [addDays(t, -x), 1]));
   D.hobbies = { a: { title: 'Film photography', per: 4, next: 'Shoot a roll at golden hour', log: lg(2, 6, 13, 20, 34) }, b: { title: 'Bouldering', per: 6, next: 'Finish the blue V3', log: lg(1, 4, 8, 11, 15, 18, 25) }, c: { title: 'Guitar', per: 8, next: 'Learn one song all the way through', log: lg(3, 5, 9, 19) } };
   D.letters.a = { text: 'Dear me, I hope you kept building.', written: addDays(t, -30), opens: on('12-31') };
-  D.board = { a: { kind: 'note', text: `${Y}: get outside, get hired, get lost once.`, x: 36, y: 40, w: 28, r: -2, z: 5 }, b: { kind: 'label', text: 'slow mornings', x: 7, y: 60, w: 16, r: 3, z: 6 } };
+  D.board = { a: { kind: 'note', text: `${Y}: get outside, get hired, get lost once.`, x: 36, y: 40, w: 28, r: -2, z: 5 }, b: { kind: 'label', text: 'slow mornings', x: 43, y: 84, w: 16, r: 3, z: 6 } };
   return D;
 }
