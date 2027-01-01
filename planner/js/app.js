@@ -258,7 +258,6 @@ const FM = {
   addMonth: (e, f) => Store.edit('months', e.m, m => { (m.list ||= []).push({ id: uid(), t: f.t }); }),
   addStep: (e, f) => Store.edit('goals', e.id, g => { (g.steps ||= []).push({ id: uid(), title: f.t, date: f.d, done: false }); }), addTodo: (e, f) => Store.edit('trips', e.id, t => { (t.todo ||= []).push({ id: uid(), title: f.t, date: f.d, done: false }); }),
   goalNow: (e, f) => { const old = S.goals[e.id].now; Store.edit('goals', e.id, g => { g.now = +((+g.now || 0) + +f.t).toFixed(2); }); toast('Progress added.', () => Store.edit('goals', e.id, g => { g.now = old; })); },
-  addMoney(e, f) { const pots = cfg().pots || [], pot = f.type === 'saved' ? f.pot || '' : ''; Store.put('money', uid(), { type: f.type, amount: +f.amount, cat: f.cat || (pot && pots.find(p => p.id === pot)?.name) || 'Other', date: f.date, note: f.note, pot }); V.month = f.date.slice(0, 7); toast('Added.'); },
   start(e, f, el) {
     setCfg({ name: f.name, motto: f.motto, year: DEF.year });
     [0, 1, 2].forEach(i => { if (f['g' + i]) Store.put('goals', uid(), { title: f['g' + i], area: $(`#w-g${i}`, el).dataset.area, due: `${DEF.year}-12-31`, start: today(), order: Date.now() + i, steps: [], now: 0 }); });
@@ -341,7 +340,7 @@ addEventListener('keydown', e => {
     return;
   }
   if (dlg.open || e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(t.tagName) || document.body.classList.contains('first')) return;
-  const k = e.key.toLowerCase(), step = { today: 'goDay', week: 'goWeek', habits: 'goWeek', month: 'goMonth', money: 'goMonth', year: 'goYear' }[V.tab];
+  const k = e.key.toLowerCase(), step = { today: 'goDay', week: 'goWeek', habits: 'goWeek', month: 'goMonth', money: 'goMoney', year: 'goYear' }[V.tab];
   if (k === 'n') { e.preventDefault(); capture(); } else if (k === '/') { e.preventDefault(); searchBox(); }
   else if (k === 't') go('today', { day: today() }); else if (k === 'w') go('week'); else if (k === 'g') go('goals');
   else if ((k === '[' || k === ']') && step) { A[step]({ n: k === '[' ? -1 : 1 }); render(); }

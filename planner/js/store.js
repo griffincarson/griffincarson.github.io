@@ -12,31 +12,40 @@ const Store = {
 
   async start() {
     this._readLocal();
-    addEventListener('storage', e => { if (e.key === LS && !this.demo) { this._readLocal(); this.onChange(); } });
+    /* Another tab saved, or this page was asleep: catch up. */
+    const sync = () => { let raw = null; try { raw = localStorage.getItem(LS); } catch { return; } if (!this.demo && !this._t && raw !== this._raw) { this._readLocal(); this.onChange(); } };
+    addEventListener('storage', e => { if (e.key === LS) sync(); }); addEventListener('pageshow', sync); document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
     await Pics.load();
   },
   _readLocal() {
     let raw = null;
-    try { raw = localStorage.getItem(LS); } catch { this.onError('This browser is blocking storage, so nothing will be saved.'); }
+    try { raw = this._raw = localStorage.getItem(LS); } catch { this.onError('This browser is blocking storage, so nothing will be saved.'); }
     try { S = { ...blank(), ...JSON.parse(raw || '{}') }; }
     catch { /* keep a damaged save aside rather than writing over it */
       localStorage.setItem(LS + '.damaged', raw); S = blank(); this.onError('Your saved journal could not be read. A copy was kept; restore from a backup in Settings.');
     }
   },
-  put(c, id, v) { S[c][id] = v; this._persist(); return v; },
-  del(c, id) { const old = S[c][id]; delete S[c][id]; this._persist(); return () => this.put(c, id, old); },
+  put(c, id, v) { S[c][id] = v; this._persist(c, id); return v; },
+  del(c, id) { const old = S[c][id]; delete S[c][id]; this._persist(c, id); return () => this.put(c, id, old); },
   /* Clone, change, save. */
   edit(c, id, fn, def = {}) { const v = structuredClone(S[c][id] ?? def); fn(v); return this.put(c, id, v); },
 
-  _persist() {
+  /* Only what changed here is written over what is stored, so two open tabs can't erase each other's entries. */
+  _touched: [], _raw: null,
+  _persist(c, id) {
     if (this.demo) return;
+    this._touched.push(c ? [c, id] : null);
     if (this._t) return;
     this._t = true;
     queueMicrotask(() => {
-      this._t = false;
+      this._t = false; const mine = this._touched; this._touched = [];
       if (this.demo) return;
-      try { localStorage.setItem(LS, JSON.stringify(S)); }
-      catch { this.onError('Could not save. This browser is out of space or blocking storage.'); }
+      try {
+        const now = localStorage.getItem(LS); let merged = false;
+        if (now && now !== this._raw && !mine.includes(null)) { const theirs = { ...blank(), ...JSON.parse(now) }; for (const [k, i] of mine) if (S[k][i] === undefined) delete theirs[k][i]; else theirs[k][i] = S[k][i]; S = theirs; merged = true; }
+        localStorage.setItem(LS, this._raw = JSON.stringify(S));
+        if (merged) this.onChange();
+      } catch { this.onError('Could not save. This browser is out of space or blocking storage.'); }
     });
   },
 
